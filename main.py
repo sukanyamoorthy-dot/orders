@@ -5,7 +5,8 @@ _store = store.OrderStore()
 def place(items, discount=0):
     inventory.reserve(items)
     total = pricing.order_total(items, discount)
-    return _store.add_order({"items": items, "total": round(total, 2)})
+    # order_total already returns a Decimal rounded to cents.
+    return _store.add_order({"items": items, "total": total})
 
 if __name__ == "__main__":
     place([{"sku": "widget", "price": 9.99, "qty": 2}], discount=10)
