@@ -7,4 +7,4 @@ def place(items, discount=0):
 
 if __name__ == "__main__":
     place([{"sku": "widget", "price": 9.99, "qty": 2}], discount=10)
-    print(report.summary(store.add_order.__defaults__[0]))
+    print(report.summary(store._DB))
