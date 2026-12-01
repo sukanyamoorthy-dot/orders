@@ -8,6 +8,7 @@ Results are compared via round(float(x), 2) so these pass for both the float
 code and a future Decimal version.
 """
 import unittest
+from decimal import Decimal
 from orders import pricing
 
 
@@ -82,13 +83,19 @@ class TestOrderTotalCharacterization(unittest.TestCase):
         items = [{"price": 0.01, "qty": 1}]
         self.assertEqual(cents(pricing.order_total(items)), 0.01)
 
-    def test_half_cent_total_rounds_to_either_neighbour(self):
-        # raw float: 10.825 -- an exact half cent. Float round() gives 10.82,
-        # Decimal ROUND_HALF_UP gives 10.83. The rounding mode is chosen in
-        # step 2/3 of the migration; pin only that it lands on one of the two.
+    def test_half_cent_total_rounds_half_up(self):
+        # raw float: 10.825 -- an exact half cent. Float round() gave 10.82;
+        # the Decimal migration settled on ROUND_HALF_UP, which gives 10.83.
         items = [{"price": 10.00, "qty": 1}]
-        self.assertIn(cents(pricing.order_total(items)), (10.82, 10.83))
+        self.assertEqual(pricing.order_total(items), Decimal("10.83"))
 
+
+class TestDecimalResults(unittest.TestCase):
+    def test_order_total_is_decimal_cents(self):
+        items = [{"price": 0.10, "qty": 1}, {"price": 0.20, "qty": 1}]
+        result = pricing.order_total(items, tax=0)
+        self.assertIsInstance(result, Decimal)
+        self.assertEqual(str(result), "0.30")
 
 if __name__ == "__main__":
     unittest.main()

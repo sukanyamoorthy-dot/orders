@@ -1,4 +1,5 @@
 import unittest
+from decimal import Decimal
 from orders import pricing
 
 
@@ -8,15 +9,16 @@ class TestOrderTotal(unittest.TestCase):
         # expected: 10 * 0.90 * 1.0825 = 9.7425 → rounds to 9.74
         items = [{"price": 10.00, "qty": 1}]
         result = pricing.order_total(items, discount=10)
-        self.assertAlmostEqual(result, 9.74, places=2)
+        self.assertEqual(result, Decimal("9.74"))
 
 
     def test_per_item_discount_is_applied(self):
         # item carries its own 10% discount; no order-level discount
         # expected: 100 * (1 - 10/100) * 1.0825 = 90 * 1.0825 = 97.425
+        # -> 97.43 (half cent rounds up, ROUND_HALF_UP)
         items = [{"price": 100.00, "qty": 1, "discount": 10}]
         result = pricing.order_total(items)
-        self.assertAlmostEqual(result, 97.425, places=2)
+        self.assertEqual(result, Decimal("97.43"))
 
 
 if __name__ == "__main__":
